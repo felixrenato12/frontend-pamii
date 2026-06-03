@@ -19,7 +19,7 @@ Este guia contém os passos para configurar o ambiente de desenvolvimento do pro
    git config user.email "seu-email@exemplo.com"
    ```
 
----
+---,
 
 ## 2. Configuração do Backend (NestJS)
 O backend gerencia o banco de dados MariaDB/MySQL e as regras de negócio.
