@@ -78,57 +78,16 @@ class Api {
     // --- Métodos de Autenticação ---
 
     /**
-     * Autentica um usuário e armazena o token.
-     * @param {string} username - Nome de usuário.
-     * @param {string} password - Senha.
+     * Autentica um usuário e retorna o token JWT e dados do usuário.
+     * @param {string} usuario - Nome de usuário.
+     * @param {string} senha - Senha.
+     * @returns {Promise<{access_token: string, user: object}>}
      */
-    async login(username, password) {
-        const headers = {
-            'Content-Type': 'application/json',
-            'ngrok-skip-browser-warning': 'true',
-        };
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-        try {
-            const response = await fetch(`${this.apiUrl}/usuario/login`, {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ username, password }),
-                signal: controller.signal,
-            });
-
-            clearTimeout(timeoutId);
-
-            if (response.status === 401) {
-                throw new Error('Usuário ou senha inválidos.');
-            }
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(
-                    errorData.message ||
-                        `Erro no servidor (${response.status})`,
-                );
-            }
-
-            const data = await response.json();
-
-            if (!data || !data.token) {
-                throw new Error(
-                    'Resposta inválida do servidor. Token não recebido.',
-                );
-            }
-
-            return data;
-        } catch (error) {
-            clearTimeout(timeoutId);
-            if (error.name === 'AbortError') {
-                throw new Error('A requisição excedeu o tempo limite. Verifique sua conexão.');
-            }
-            throw error;
-        }
+    async login(usuario, senha) {
+        return this.request('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ usuario, senha }),
+        });
     }
 
     // --- Métodos de Produtos ---

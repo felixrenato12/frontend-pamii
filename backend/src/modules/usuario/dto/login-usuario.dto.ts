@@ -3,9 +3,9 @@ import { IsNotEmpty, IsString } from 'class-validator';
 export class LoginUsuarioDto {
   @IsString()
   @IsNotEmpty()
-  username: string;
+  usuario: string;
 
   @IsString()
   @IsNotEmpty()
-  password: string;
+  senha: string;
 }

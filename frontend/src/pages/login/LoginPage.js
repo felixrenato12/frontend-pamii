@@ -1,6 +1,7 @@
 import './LoginPage.css'
 import { createHeader } from '../../shared/Header.js';
 import { api } from '../../services/api.js';
+import { login as authLogin } from '../../shared/auth.js';
 
 const pageName = 'Login';
 
@@ -38,33 +39,31 @@ class LoginPage extends HTMLElement {
       </ion-content>
     `;
 
-    // Referências e Lógica (Movido para dentro do componente)
     const userInput = this.querySelector('#user-input');
     const passwordInput = this.querySelector('#password-input');
     const loginBtn = this.querySelector('#login-btn');
 
     loginBtn.addEventListener('click', async () => {
-      const user = userInput.value?.trim();
-      const password = passwordInput.value?.trim();
+      const usuario = userInput.value?.trim();
+      const senha = passwordInput.value?.trim();
 
-      // Validação no frontend antes de chamar a API
-      if (!user || !password) {
+      if (!usuario || !senha) {
         await presentToast('Informe usuário e senha para acessar.', 'warning');
         return;
       }
 
-      // Cria e exibe o Loading
       const loading = document.createElement('ion-loading');
       loading.message = 'Autenticando...';
-      
+
       document.body.appendChild(loading);
       await loading.present();
 
       try {
-        const response = await api.login(user, password);
-        api.setToken(response.token);
+        const response = await api.login(usuario, senha);
+        api.setToken(response.access_token);
+        authLogin(response.access_token, response.user);
 
-        await presentToast('Login realizado com sucesso!', 'success');        
+        await presentToast('Login realizado com sucesso!', 'success');
         document.querySelector('ion-router').push('/home', 'forward', 'replace');
       } catch (error) {
         const mensagem =
@@ -78,7 +77,6 @@ class LoginPage extends HTMLElement {
       }
     });
 
-    // Função para exibir alertas (Toast)
     async function presentToast(message, color = 'danger') {
         const toast = document.createElement('ion-toast');
         toast.message = message;

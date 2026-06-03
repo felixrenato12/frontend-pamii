@@ -8,7 +8,6 @@ import {
   Delete,
   Query,
 } from '@nestjs/common';
-import * as jwt from 'jsonwebtoken';
 import { UsuarioService } from './usuario.service';
 import { IUsuarioOutput } from './interfaces/usuario.interface';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
@@ -52,25 +51,17 @@ export class UsuarioController {
     return await this.usuarioService.findByPerfil(perfil);
   }
 
-  @Post('login')
-  async login(@Body() loginDto: LoginUsuarioDto): Promise<{ token: string }> {
-    const user = await this.usuarioService.login(
-      loginDto.username,
-      loginDto.password,
-    );
-    const secret = process.env.JWT_SECRET || 'dev-secret-change-in-production';
-    const token = jwt.sign({ id: user.id, perfil: user.perfil }, secret, {
-      expiresIn: '24h',
-    });
-    return { token };
-  }
-
   @Patch(':id')
   async update(
     @Param('id') id: number,
     @Body() updateUsuarioDto: UpdateUsuarioDto,
   ): Promise<IUsuarioOutput> {
     return await this.usuarioService.update(id, updateUsuarioDto);
+  }
+
+  @Post('login')
+  async login(@Body() loginDto: LoginUsuarioDto): Promise<IUsuarioOutput> {
+    return await this.usuarioService.login(loginDto.usuario, loginDto.senha);
   }
 
   @Delete(':id')
